@@ -1,0 +1,10 @@
+{
+  "name": "Krikbuzz Live",
+  "short_name": "Krikbuzz",
+  "description": "Real-time T20 cricket match centre with live ball-by-ball scoreboard, over predictions, and match stats.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F4EE",
+  "theme_color": "#0E5C3F",
+  "icons": []
+}

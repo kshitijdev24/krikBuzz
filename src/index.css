@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --kb-paper: #F6F4EE;
+    --kb-surface: #FFFFFF;
+    --kb-surface-alt: #EFECE4;
+    --kb-ink: #15171A;
+    --kb-muted: #5C6068;
+    --kb-rule: #DDD9CF;
+    --kb-pitch: #0E5C3F;
+    --kb-pitch-hover: #0B4932;
+    --kb-pitch-soft: #E5EFEA;
+    --kb-pitch-ink: #FFFFFF;
+    --kb-four: #1F5FBF;
+    --kb-four-soft: #E7EFFA;
+    --kb-six: #8A4B00;
+    --kb-six-soft: #F7ECDC;
+    --kb-wicket: #B3261E;
+    --kb-wicket-soft: #F9E5E4;
+    --kb-extra: #4A4E55;
+    --kb-extra-soft: #ECEAE3;
+    --kb-font-display: "Barlow Condensed", sans-serif;
+    --kb-font-sans: "IBM Plex Sans", sans-serif;
+  }
+
+  .dark {
+    --kb-paper: #0E110F;
+    --kb-surface: #151A17;
+    --kb-surface-alt: #1C231F;
+    --kb-ink: #ECEAE4;
+    --kb-muted: #9AA29C;
+    --kb-rule: #28302B;
+    --kb-pitch: #32A174;
+    --kb-pitch-hover: #3EB886;
+    --kb-pitch-soft: #162B22;
+    --kb-pitch-ink: #08140F;
+    --kb-four: #6EA6FA;
+    --kb-four-soft: #162338;
+    --kb-six: #E3A04A;
+    --kb-six-soft: #2B2012;
+    --kb-wicket: #EB6E66;
+    --kb-wicket-soft: #311716;
+    --kb-extra: #B7BCB8;
+    --kb-extra-soft: #232A25;
+  }
+
+  html {
+    background-color: var(--kb-paper);
+    color: var(--kb-ink);
+    font-family: var(--kb-font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--kb-paper);
+    color: var(--kb-ink);
+    font-family: var(--kb-font-sans);
+    font-variant-numeric: tabular-nums;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    outline-color: var(--kb-pitch);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--kb-pitch);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--kb-font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes kb-moment-wicket {
+  0% {
+    background-color: var(--kb-wicket-soft);
+  }
+  100% {
+    background-color: var(--kb-surface);
+  }
+}
+
+@keyframes kb-moment-six {
+  0% {
+    background-color: var(--kb-six-soft);
+  }
+  100% {
+    background-color: var(--kb-surface);
+  }
+}
+
+@keyframes kb-moment-four {
+  0% {
+    background-color: var(--kb-four-soft);
+  }
+  100% {
+    background-color: var(--kb-surface);
+  }
+}
+
+.kb-flash-wicket {
+  animation: kb-moment-wicket 560ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kb-flash-six {
+  animation: kb-moment-six 560ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kb-flash-four {
+  animation: kb-moment-four 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-flash-wicket,
+  .kb-flash-six,
+  .kb-flash-four {
+    animation: none;
+  }
+}
+
+/* Subtle horizontal scrollbar hiding for compact mobile over strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
