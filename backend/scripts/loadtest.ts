@@ -36,7 +36,9 @@ async function main() {
   const health = await fetch(`${base}/api/health`).then((r) => r.json());
   console.log('[loadtest] Health:', health);
 
-  const matchRes = await fetch(`${base}/api/matches/demo`).then((r) => r.json());
+  const matchRes = (await fetch(`${base}/api/matches/demo`).then((r) => r.json())) as {
+    lastSeq?: number;
+  };
   const startSeq: number = matchRes.lastSeq ?? 0;
   console.log(`[loadtest] Connecting ${clientCount} WS clients starting at seq=${startSeq} for ${durationMs / 1000}s...`);
 

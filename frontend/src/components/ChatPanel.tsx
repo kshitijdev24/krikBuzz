@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Send } from 'lucide-react';
-import type { ChatMessage, UserPublic } from '../../shared/schemas.ts';
+import type { ChatMessage, UserPublic } from '@backend/shared/schemas.ts';
 import { ApiError } from '../api.ts';
 
 interface ChatPanelProps {

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
-import type { AuthResponse } from '../../shared/schemas.ts';
+import type { AuthResponse } from '@backend/shared/schemas.ts';
 import { api, ApiError } from '../api.ts';
 
 interface AuthSheetProps {

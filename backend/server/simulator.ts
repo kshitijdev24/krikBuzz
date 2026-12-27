@@ -17,6 +17,7 @@ export class MatchSimulator {
   private readonly instanceId = `sim_${crypto.randomUUID()}`;
   private timer: ReturnType<typeof setInterval> | null = null;
   private isTicking = false;
+  private starting = false;
 
   constructor(
     private readonly store: KrikbuzzStore,
@@ -26,28 +27,37 @@ export class MatchSimulator {
   ) {}
 
   public start() {
-    if (this.timer) return;
-    if (!this.store.acquireSimulatorLease(this.instanceId)) {
-      console.log(`[sim] Lease held by another instance; skipping simulator start`);
-      return;
-    }
-
-    this.timer = setInterval(() => {
-      this.store.acquireSimulatorLease(this.instanceId);
-      const state = this.store.getMatchState(this.matchId);
-      if (state.paused) return;
-      void this.step();
-    }, TICK_INTERVAL_MS);
-
-    console.log(`[sim] Live T20 simulator running for '${this.matchId}' every ${TICK_INTERVAL_MS}ms`);
+    if (this.timer || this.starting) return;
+    this.starting = true;
+    void this.startAsync();
   }
 
-  public stop() {
+  private async startAsync() {
+    try {
+      if (!(await this.store.acquireSimulatorLease(this.instanceId))) {
+        console.log(`[sim] Lease held by another instance; skipping simulator start`);
+        return;
+      }
+
+      this.timer = setInterval(() => {
+        void this.store.acquireSimulatorLease(this.instanceId).then(() => {
+          const state = this.store.getMatchState(this.matchId);
+          if (!state.paused) void this.step();
+        });
+      }, TICK_INTERVAL_MS);
+
+      console.log(`[sim] Live T20 simulator running for '${this.matchId}' every ${TICK_INTERVAL_MS}ms`);
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  public async stop(): Promise<void> {
     if (this.timer) {
       clearInterval(this.timer);
       this.timer = null;
     }
-    this.store.releaseSimulatorLease(this.instanceId);
+    await this.store.releaseSimulatorLease(this.instanceId);
   }
 
   public async pause() {

@@ -36,6 +36,10 @@
                    └──────────────────────────────┘
 ```
 
+The store persists to MongoDB via `MONGODB_URI`. If MongoDB is unavailable, it explicitly
+falls back to local JSON persistence unless `MONGODB_REQUIRED=true`. Redis pub/sub and
+simulator leasing activate when `REDIS_URL` is configured.
+
 ## 1. How a reconnecting fan gets missed balls
 1. The client tracks the highest `seq` it has rendered (`lastSeqRef`).
 2. When its WebSocket reconnects (with exponential backoff and jitter), it opens `/ws?matchId=demo&since=<lastSeq>`.

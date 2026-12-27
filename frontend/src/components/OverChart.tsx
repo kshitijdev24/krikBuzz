@@ -1,4 +1,4 @@
-import type { OverSummary } from '../../shared/schemas.ts';
+import type { OverSummary } from '@backend/shared/schemas.ts';
 
 interface OverChartProps {
   overs: OverSummary[];

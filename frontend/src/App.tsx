@@ -11,9 +11,9 @@ import type {
   PredictionRecord,
   UserPublic,
   WsServerMessage,
-} from '../shared/schemas.ts';
-import { computeScorecards } from '../shared/scoring.ts';
-import { MATCH_ID_DEMO, MONSOON_XI, TIDAL_SURGE } from '../shared/teams.ts';
+} from '@backend/shared/schemas.ts';
+import { computeScorecards } from '@backend/shared/scoring.ts';
+import { MATCH_ID_DEMO, MONSOON_XI, TIDAL_SURGE } from '@backend/shared/teams.ts';
 import { api, buildWsUrl } from './api.ts';
 import { AskSheet } from './components/AskSheet.tsx';
 import { AuthSheet } from './components/AuthSheet.tsx';

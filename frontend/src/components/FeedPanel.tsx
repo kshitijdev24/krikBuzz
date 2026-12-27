@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BallRecord, InningsSummaryRecord } from '../../shared/schemas.ts';
+import type { BallRecord, InningsSummaryRecord } from '@backend/shared/schemas.ts';
 import { BallToken } from './BallToken.tsx';
 
 interface FeedPanelProps {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { InningsScorecard } from '../../shared/schemas.ts';
+import type { InningsScorecard } from '@backend/shared/schemas.ts';
 import { OverChart } from './OverChart.tsx';
 
 interface ScorecardPanelProps {

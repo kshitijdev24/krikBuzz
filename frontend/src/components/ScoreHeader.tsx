@@ -1,4 +1,4 @@
-import type { MatchStateSnapshot } from '../../shared/schemas.ts';
+import type { MatchStateSnapshot } from '@backend/shared/schemas.ts';
 import { BallToken } from './BallToken.tsx';
 
 export type MomentFlash = 'wicket' | 'six' | 'four' | null;

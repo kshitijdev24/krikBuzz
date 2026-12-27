@@ -5,8 +5,8 @@ import type {
   PredictionBucket,
   PredictionRecord,
   UserPublic,
-} from '../../shared/schemas.ts';
-import { getPredictableTarget } from '../../shared/scoring.ts';
+} from '@backend/shared/schemas.ts';
+import { getPredictableTarget } from '@backend/shared/scoring.ts';
 import { ApiError } from '../api.ts';
 
 interface PredictPanelProps {

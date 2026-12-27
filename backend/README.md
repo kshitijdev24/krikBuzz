@@ -18,17 +18,29 @@ Copy `.env.example` to `.env` or set in platform Secrets:
 - `LLM_MODEL` — defaults to `gemini-helium`.
 - `PORT` — defaults to `3000`.
 
+## Project Layout
+- `frontend/` — React 19 + Vite client and its own package manifest.
+- `backend/` — Express API, native `ws` hub, simulator, MongoDB store, Redis adapters, shared contracts, tests, and scripts.
+- Root — only `.gitignore`.
+
 ## Running Locally
 ```bash
-npm install
+cd frontend && npm install
+cd ../backend && npm install
 npm run dev      # Express API + WebSocket hub + Vite middleware on http://localhost:3000
-npm run build    # Builds web assets to dist/
-npm start        # Runs server serving API, /ws, and built dist/
+npm run build    # Builds frontend assets to frontend/dist/
+npm start        # Runs server serving API, /ws, and frontend/dist/
 ```
+
+Set `MONGODB_URI` for MongoDB persistence. If MongoDB is unavailable, the server logs a
+warning and falls back to local JSON persistence unless `MONGODB_REQUIRED=true`.
+Set `REDIS_URL` to enable Redis pub/sub plus cross-instance simulator leasing; without it,
+local development uses the in-process pub/sub adapter.
 
 ## Testing & Load Test
 ```bash
-npm test                                      # Unit + full HTTP/WS contract tests (10/10 pass)
+cd backend
+npm test                                      # Unit + full HTTP/WS contract tests
 npm run loadtest -- http://localhost:3000 50  # 50 WS clients with forced reconnects
 ```
 

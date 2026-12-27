@@ -8,7 +8,7 @@ import type {
   PredictionBucket,
   PredictionRecord,
   UserPublic,
-} from '../shared/schemas.ts';
+} from '@backend/shared/schemas.ts';
 
 export class ApiError extends Error {
   constructor(

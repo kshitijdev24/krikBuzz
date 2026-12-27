@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Mic, MicOff, X } from 'lucide-react';
-import type { AskResponse } from '../../shared/schemas.ts';
+import type { AskResponse } from '@backend/shared/schemas.ts';
 import { ApiError } from '../api.ts';
 
 interface AskSheetProps {

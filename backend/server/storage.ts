@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { MongoClient, MongoServerSelectionError, type Collection } from 'mongodb';
+import type { RedisSimulatorLease } from './pubsub.ts';
 import type {
   BallRecord,
   ChatMessage,
@@ -41,6 +43,12 @@ interface PersistedData {
   adminClaimed: boolean;
 }
 
+interface MongoStateDocument {
+  _id?: 'krikbuzz-state';
+  state: PersistedData;
+  updatedAt: string;
+}
+
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DATA_FILE = path.join(DATA_DIR, 'krikbuzz-state.json');
 const MAX_CHAT_PER_MATCH = 200;
@@ -72,13 +80,67 @@ export class KrikbuzzStore {
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   private leaseOwner: string | null = null;
   private leaseExpiresAt = 0;
+  private mongoClient: MongoClient | null = null;
+  private mongoCollection: Collection<MongoStateDocument> | null = null;
 
-  constructor(options?: { persistPath?: string | null; seedBalls?: number }) {
-    this.persistPath = options?.persistPath === undefined ? DATA_FILE : options.persistPath;
+  constructor(options?: {
+    persistPath?: string | null;
+    seedBalls?: number;
+    mongoUri?: string;
+    mongoDb?: string;
+    mongoCollection?: string;
+    mongoRequired?: boolean;
+    simulatorLease?: RedisSimulatorLease;
+  }) {
+    this.persistPath =
+      options?.persistPath === undefined ? DATA_FILE : options.persistPath;
+    this.mongoUri = options?.mongoUri?.trim() || null;
+    this.mongoDb = options?.mongoDb?.trim() || 'krikbuzz';
+    this.mongoCollectionName = options?.mongoCollection?.trim() || 'state';
+    this.mongoRequired = options?.mongoRequired ?? false;
+    this.simulatorLease = options?.simulatorLease ?? null;
     this.data = this.loadOrInitialize(options?.seedBalls ?? 44);
   }
 
   private readonly persistPath: string | null;
+  private readonly mongoUri: string | null;
+  private readonly mongoDb: string;
+  private readonly mongoCollectionName: string;
+  private readonly mongoRequired: boolean;
+  private readonly simulatorLease: RedisSimulatorLease | null;
+
+  public async initialize(): Promise<void> {
+    if (!this.mongoUri) return;
+
+    this.mongoClient = new MongoClient(this.mongoUri, {
+      serverSelectionTimeoutMS: 1500,
+    });
+    try {
+      await this.mongoClient.connect();
+    } catch (err) {
+      if (!(err instanceof MongoServerSelectionError)) throw err;
+      if (this.mongoRequired) throw err;
+
+      console.warn(
+        `[store] MongoDB unavailable at ${this.mongoUri}; using local JSON persistence.`,
+      );
+      await this.mongoClient.close();
+      this.mongoClient = null;
+      await this.persistNow();
+      return;
+    }
+    this.mongoCollection = this.mongoClient
+      .db(this.mongoDb)
+      .collection<MongoStateDocument>(this.mongoCollectionName);
+
+    const persisted = await this.mongoCollection.findOne({ _id: 'krikbuzz-state' });
+    if (persisted?.state?.version === 1 && persisted.state.matchStates?.[MATCH_ID_DEMO]) {
+      this.data = persisted.state;
+      return;
+    }
+
+    await this.persistNow();
+  }
 
   private loadOrInitialize(seedBalls: number): PersistedData {
     if (this.persistPath && fs.existsSync(this.persistPath)) {
@@ -128,15 +190,28 @@ export class KrikbuzzStore {
   }
 
   private schedulePersist() {
-    if (!this.persistPath) return;
+    if (!this.persistPath && !this.mongoCollection) return;
     if (this.persistTimer) return;
     this.persistTimer = setTimeout(() => {
       this.persistTimer = null;
-      this.persistNow();
+      void this.persistNow().catch((err) => {
+        console.error('[store] Persist error:', err);
+      });
     }, 400);
   }
 
-  public persistNow() {
+  public async persistNow(): Promise<void> {
+    if (this.mongoCollection) {
+      await this.mongoCollection.replaceOne(
+        { _id: 'krikbuzz-state' },
+        {
+          state: this.data,
+          updatedAt: new Date().toISOString(),
+        },
+        { upsert: true },
+      );
+      return;
+    }
     if (!this.persistPath) return;
     try {
       fs.mkdirSync(path.dirname(this.persistPath), { recursive: true });
@@ -145,11 +220,28 @@ export class KrikbuzzStore {
       fs.renameSync(tmp, this.persistPath);
     } catch (err) {
       console.error('[store] Persist error:', err);
+      throw err;
     }
   }
 
+  public async close(): Promise<void> {
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
+    await this.persistNow();
+    await this.mongoClient?.close();
+    this.mongoClient = null;
+    this.mongoCollection = null;
+  }
+
   // Advisory single-flight lease for the simulator (prevents duplicate simulators)
-  public acquireSimulatorLease(instanceId: string, ttlMs = 15000): boolean {
+  public async acquireSimulatorLease(instanceId: string, ttlMs = 15000): Promise<boolean> {
+    if (this.simulatorLease) {
+      const acquired = await this.simulatorLease.acquire(instanceId, ttlMs);
+      if (acquired) return true;
+      return this.simulatorLease.renew(instanceId, ttlMs);
+    }
     const now = Date.now();
     if (!this.leaseOwner || this.leaseOwner === instanceId || now > this.leaseExpiresAt) {
       this.leaseOwner = instanceId;
@@ -159,7 +251,11 @@ export class KrikbuzzStore {
     return false;
   }
 
-  public releaseSimulatorLease(instanceId: string) {
+  public async releaseSimulatorLease(instanceId: string): Promise<void> {
+    if (this.simulatorLease) {
+      await this.simulatorLease.release(instanceId);
+      return;
+    }
     if (this.leaseOwner === instanceId) {
       this.leaseOwner = null;
       this.leaseExpiresAt = 0;
