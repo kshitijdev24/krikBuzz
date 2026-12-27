@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import {defineConfig} from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const backendTarget = process.env.VITE_BACKEND_URL?.trim() || 'http://localhost:3000';
 
 export default defineConfig(() => {
   return {
@@ -44,6 +45,17 @@ export default defineConfig(() => {
       },
     },
     server: {
+      proxy: {
+        '/api': {
+          target: backendTarget,
+          changeOrigin: true,
+        },
+        '/ws': {
+          target: backendTarget,
+          changeOrigin: true,
+          ws: true,
+        },
+      },
       fs: {
         allow: [rootDir, path.resolve(rootDir, '../backend')],
       },
